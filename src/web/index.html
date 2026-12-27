@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rabello Multistream</title><link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script></head>
+<body>
+<header>
+<svg class="brand" viewBox="0 0 38 38" fill="none" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#bcfa70"/><path d="M10 29V9H21C30 9 30 22 22 22H19M19 19L28 29" stroke="#162016" stroke-width="4"/><path d="M16 14L22 17L16 20Z" fill="#162016"/></svg>
+<div class="word"><h1>Rabello</h1><small>MULTISTREAM</small></div>
+<span id="badge" class="badge">Conectando</span>
+<button id="config" class="icon" title="Ajustes da transmissão" aria-label="Ajustes da transmissão" hidden>
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
+</header>
+<div id="demo" class="notice" hidden>Simulação local · nenhum vídeo enviado</div>
+<div id="error" role="alert" hidden></div>
+<main id="pair" hidden><h2>Conecte este painel</h2>
+<p>No OBS, vá em <b>Ferramentas → Rabello Multistream • Parear painel</b>. Guarde o código para você.</p>
+<form id="pairForm"><label for="pin">Código de 8 dígitos</label><input id="pin" type="text" inputmode="numeric" placeholder="00000000" required pattern="[0-9]{8}" maxlength="8" autocomplete="off"><button class="action" type="submit">Parear com o OBS</button></form>
+<p>O código vale por 3 minutos e só funciona neste computador.</p></main>
+<main id="dashboard" hidden>
+<div id="note" role="status" class="notice" hidden></div>
+<div class="summary"><div><h2>Canais</h2><small id="counter"></small></div><button id="manage" class="textbtn">Contas</button></div>
+<button id="resumeLogin" hidden></button>
+<div id="rows"></div>
+<div id="network"></div>
+<div id="hint" class="muted"></div>
+</main>
+<footer id="footer" hidden><button class="action" id="review">Revisar live</button><button id="stop" class="stop" hidden>Encerrar saídas</button></footer>
+<dialog id="modal"><div class="bar"><h2 id="modalTitle"></h2><button class="icon" id="close" aria-label="Fechar">×</button></div>
+<div id="body"></div><div id="modalerror" role="alert" hidden></div></dialog>
+</body></html>
