@@ -1,0 +1,35 @@
+# Configuração privada, chaves e arquivos de sessão
+.env
+.env.*
+*.dat
+*.pem
+*.key
+*.pfx
+*.p12
+client_secret*.json
+credentials*.json
+tokens*.json
+*.log
+*.dmp
+
+# Compilação e testes
+/plugin/*/bin/
+*.exe
+*.dll
+*.pdb
+*.obj
+*.lib
+*.tmp
+__pycache__/
+node_modules/
+.zig-cache/
+zig-out/
+*.zip
+!/Rabello-Multistream-0.2.0-Windows-x64.zip
+*.test
+
+# Editor e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
