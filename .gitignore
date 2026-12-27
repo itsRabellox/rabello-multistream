@@ -25,7 +25,7 @@ node_modules/
 .zig-cache/
 zig-out/
 *.zip
-!/Rabello-Multistream-0.2.0-Windows-x64.zip
+!/Rabello-Multistream-*-Windows-x64.zip
 *.test
 
 # Editor e sistema operacional

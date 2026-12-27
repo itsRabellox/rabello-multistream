@@ -5,7 +5,7 @@ set "ROOT=%ProgramData%\obs-studio\plugins\rabello-multistream\bin\64bit"
 set "SRC=%~dp0plugin\rabello-multistream\bin\64bit"
 set "STAGE=%ROOT%\RabelloHost-%RANDOM%-%RANDOM%.tmp"
 echo.
-echo   RABELLO MULTISTREAM   0.1.0 para 0.2.0   /   Windows x64
+echo   RABELLO MULTISTREAM   0.1.0 ou 0.2.0 para 0.3.0   /   Windows x64
 echo.
 echo   Feche o OBS e extraia o ZIP inteiro antes de continuar.
 echo   O assistente troca apenas RabelloHost.exe em "%ROOT%".
@@ -24,8 +24,11 @@ if errorlevel 1 goto :different
 fc /b "%ROOT%\RabelloHost.exe" "%SRC%\RabelloHost.exe" >nul
 if not errorlevel 1 goto :current
 certutil -hashfile "%ROOT%\RabelloHost.exe" SHA256 | find /i "e96975664689bdb18221500df219101d941f5ed68e971bb164b977ad9c33b309" >nul
+if not errorlevel 1 goto :confirm
+certutil -hashfile "%ROOT%\RabelloHost.exe" SHA256 | find /i "1872d2e7c9ea51033445026fbc45467b6e9ac8a59e6ce321cf37a503b8e47607" >nul
 if errorlevel 1 goto :different
-choice /C SN /N /M "   Atualizar para 0.2.0? [S/N] "
+:confirm
+choice /C SN /N /M "   Atualizar para 0.3.0? [S/N] "
 if errorlevel 2 exit /b 0
 if errorlevel 1 goto :update
 exit /b 1
@@ -36,8 +39,8 @@ fc /b "%SRC%\RabelloHost.exe" "%STAGE%" >nul
 if errorlevel 1 goto :partial
 move /Y "%STAGE%" "%ROOT%\RabelloHost.exe" >nul || goto :partial
 :current
-echo   Versao 0.2.0 instalada. Abra o OBS e escolha Contas no Rabello.
-echo   Para o TikTok, clique em TikTok e em Entrar no LIVE Center.
+echo   Versao 0.3.0 instalada. Abra o OBS e clique em Ajustes no Rabello.
+echo   Em Atualizacoes, configure a leitura do GitHub para as proximas versoes.
 pause
 exit /b 0
 :partial

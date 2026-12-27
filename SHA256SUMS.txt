@@ -1,1 +1,2 @@
+38f3e35e41e96b52f12bc543d36d36e745c3f58b1816af6988118100acbadf81  Rabello-Multistream-0.3.0-Windows-x64.zip
 bad059ee12a45af5164ae787ff1c8ed16821b5704f3fc4da2e3d924f04269d61  Rabello-Multistream-0.2.0-Windows-x64.zip

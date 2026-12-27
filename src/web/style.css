@@ -80,3 +80,11 @@ main{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#444b54 tra
 .choiceName{color:var(--ink);overflow-wrap:anywhere}
 dialog{scrollbar-width:thin;scrollbar-color:#424852 transparent}
 @media(max-width:310px){dialog{padding:12px}.provider{gap:8px;padding:10px}.providerRow{gap:6px;padding:6px}.providerRow small{font-size:10px}}
+#updateNotice{width:100%;color:var(--accent);background:#222a23;border-color:#44533a;font-size:12px;margin-bottom:10px}
+.release{padding:12px;display:flex;align-items:center;gap:8px;background:#242830;border-radius:10px;border:1px solid #333943}
+.release small{display:block;font-size:11.5px;margin-top:2px}
+#updateState{margin:12px 0;font-weight:600}
+#autoForm p{font-size:11.5px}
+#updates{color:var(--accent)}
+#returnOptions{font-size:12px}
+#updateState:empty{display:none}

@@ -36,7 +36,7 @@ function logo(p){return '<span aria-hidden="true" class="app '+p+'">'+symbols[pl
 function duration(n){let t=Math.max(0,Math.floor(Date.now()/1000-n));return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':')}
 function paint(v){
  data=v;$('pair').hidden=true;$('config').hidden=$('footer').hidden=$('dashboard').hidden=false;
- $('demo').hidden=!v.Simulator;
+ $('demo').hidden=!v.Simulator;renderUpdates(v.Updates);
  const flow=v.Login;
  $('resumeLogin').hidden=!flow||v.Active;
  if(flow){
@@ -212,7 +212,8 @@ $('config').onclick=()=>{
  dialog('Ajustes da live','<form id="options"><label for="title">Filtro de rascunho no Restream (opcional)</label><input id="title" maxlength="80" placeholder="Deixe vazio para escolher pelos canais"><label for="codec">Codificador das saídas do Rabello</label><select id="codec">'+codecs.map((t,i)=>'<option value="'+i+'" '+((data.Mask&(1<<i))?'':'disabled')+'>'+t+'</option>').join('')+'</select>'+
  '<label for="rate">Vídeo em kb/s por envio</label><input type="number" min="600" max="16000" id="rate" required>'+
  '<p>As saídas do Rabello compartilham vídeo H.264 e áudio AAC de 160 kb/s na faixa 1. A saída principal do OBS segue as configurações do próprio perfil.</p><button class="action">Salvar ajustes</button></form>'+
- '<hr><p>Rabello Multistream 0.2.0 · Windows x64</p><button id="unpair">Sair deste painel</button>');
+ '<hr><p>Rabello Multistream '+esc(data.Updates.Current)+' · Windows x64</p><button id="updates">Atualizações</button><button id="unpair">Sair deste painel</button>');
+ $('updates').onclick=()=>updates();
  $('title').value=data.Title;$('rate').value=data.Rate;$('codec').value=data.Codec;
  $('options').onsubmit=e=>{e.preventDefault();update('settings',{Rate:Number($('rate').value),Codec:Number($('codec').value),Title:$('title').value.trim()})};
  $('unpair').onclick=()=>work(async()=>{await rpc('unpair');localStorage.removeItem('rabello.panel');session='';showPair()})
@@ -236,3 +237,45 @@ async function poll(){
 }
 poll();setInterval(poll,1300);
 
+
+function renderUpdates(u){
+ const btn=$('updateNotice');
+ btn.hidden=data.Active||(!u.Ready&&!u.Warning);
+ btn.textContent=u.Warning?'Verificar atualizações do Rabello':'Versão '+u.Ready+' pronta · instalação ao fechar o OBS';
+ if(!$('updateState'))return;
+ const state=u.Warning||u.Message||(u.Enabled?'Atualizações ativadas':'');
+ if($('updateState').textContent!==state)$('updateState').textContent=state;
+ $('updateState').className=u.Warning?'warn':u.Enabled?'sent':'muted';
+ if($('checkNow'))$('checkNow').disabled=u.Busy;
+}
+function updates(replace=false){
+ const u=data.Updates,setup=!u.Enabled||replace;
+ const intro='<div class="release"><div><b>Rabello Multistream</b><small>Windows x64  ·  '+esc(u.Current)+'</small></div><span class="badge '+(u.Enabled?'live':'')+'">'+(u.Enabled?'Ativo':'Inativo')+'</span></div>'+
+ '<p id="updateState" role="status"></p><p>O Rabello consulta o GitHub ao abrir o OBS e a cada 5 min. Instala ao fechar o OBS.</p>';
+ const form='<hr><b>Acesso ao repositório privado</b>'+
+ '<p>Em <b>Only select repositories</b>, escolha <b>rabello-multistream</b>. Confira <b>Contents → Read-only</b>.</p>'+
+ '<button id="getToken">Criar token no GitHub ↗</button>'+
+ '<form id="autoForm" autocomplete="off"><label for="githubKey">Token de leitura do GitHub</label>'+
+ '<input id="githubKey" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required maxlength="512">'+
+ '<p>O Windows protege o token no seu perfil. Renove-o quando expirar.</p>'+
+ '<button class="action" type="submit">'+(replace?'Substituir token':'Ativar atualizações')+'</button></form>';
+ const controls='<button id="checkNow" class="action">Verificar agora</button><button id="renew">Trocar token</button><button id="disableAuto" class="danger">Desativar e remover token</button>';
+ dialog('Atualizações',intro+(setup?form:controls)+'<button id="returnOptions">Voltar</button>');
+ $('returnOptions').onclick=()=>replace?updates():$('config').click();
+ const action=(op,x)=>work(async()=>{paint(await rpc(op,x));updates()});
+ if(setup){
+   $('getToken').onclick=()=>work(async()=>{await rpc('github-token')});
+   $('autoForm').onsubmit=e=>{
+     e.preventDefault();
+     const Secret=$('githubKey').value.trim();
+     $('githubKey').value='';
+     action('set-auto',{Secret})
+   }
+ }else{
+   $('checkNow').onclick=()=>action('check-now');
+   $('renew').onclick=()=>updates(true);
+   $('disableAuto').onclick=()=>confirmBox('Desativar atualizações?','O Rabello vai remover o token do perfil e cancelar qualquer instalação pendente. Você pode revogar o token também no GitHub.','Desativar',()=>action('disable-auto'))
+ }
+ renderUpdates(u)
+}
+$('updateNotice').onclick=()=>updates();

@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.3.0 · 27 de dezembro de 2026
+
+- O painel ganhou **Ajustes → Atualizações** para ativar a busca automática no GitHub privado, verificar agora, trocar o token ou desativar o recurso.
+- A busca ocorre ao abrir o OBS e a cada cinco minutos. O instalador aguarda a saída do OBS e confere a versão, a integridade e a arquitetura do pacote antes de trocar os arquivos.
+- Se uma troca falhar, o instalador tenta restaurar os arquivos já substituídos. As configurações pessoais ficam fora da atualização.
+- O pacote inclui o gerador do próximo ZIP e o assistente para atualizar a versão 0.1.0 ou 0.2.0.
+
 ## 0.2.0 · 27 de dezembro de 2026
 
 - Cada plataforma ganhou uma tela própria com acesso ao painel oficial do criador.

@@ -1,6 +1,22 @@
-# Rabello Multistream 0.2.0
+# Rabello Multistream 0.3.0
 
 Projeto experimental para OBS Studio 31+ no Windows x64. GPL-2.0-or-later. Leia o INICIO.html na raiz do pacote para configurar e remover o plugin.
+
+## Atualizador em 0.3.0
+
+O painel pede um token fine-grained de leitura de Contents para `itsRabellox/rabello-multistream`. Ele é opcional e fica no perfil protegido com DPAPI. A consulta usa a [árvore de main](https://docs.github.com/en/rest/git/trees#get-a-tree) e baixa o [objeto Git](https://docs.github.com/en/rest/git/blobs#get-a-blob) pelo identificador retornado. O cliente aceita apenas o endereço fixo da API do GitHub e rejeita redirecionamentos. Ele não abre links do ZIP.
+
+- `updates.go` coordena a consulta em segundo plano e o início do instalador ao fechar o canal de comunicação com o OBS. A verificação nunca dispara comandos de transmissão.
+- `release.go` compara versões numéricas estáveis e valida o tamanho, o objeto Git, o arquivo de versão, os hashes SHA-256 internos e os cabeçalhos Windows x64. O ZIP pode ter até 32 MiB. Somente os dois binários e os dois idiomas conhecidos entram na instalação.
+- `install.go` prepara uma cópia do auxiliar já instalado em `data\RabelloAplicar.exe` e guarda o pacote em `%LOCALAPPDATA%\RabelloMultistream`. O processo aguarda até 90 segundos pela saída do OBS e do auxiliar original. Verifica o SHA-256 do pacote novamente, prepara cópias de segurança e troca o auxiliar por último. Em caso de falha ao mover, tenta restaurar os arquivos já trocados. O código não eleva privilégios. Se o processo for interrompido à força durante a troca, pode ser necessário reinstalar.
+- O repositório é a fonte de confiança. Quem pode enviar um ZIP para a `main` pode distribuir código para os usuários que ativaram esta função. Proteja o acesso de escrita. Os hashes não comprovam a autoria do pacote.
+
+## Preparar uma atualização
+
+1. Altere `src/version.txt` para o próximo número estável no formato `MAIOR.MENOR.CORREÇÃO`. Por exemplo, use `0.3.1` depois de `0.3.0`. Mantenha a quebra de linha final. Atualize também a documentação da versão.
+2. No Linux com as ferramentas de compilação abaixo e Python 3.10+, entre em `src` e execute `sh build.sh` seguido de `python3 pacote.py`. Para uma alteração apenas no auxiliar, pode-se conservar a DLL distribuída anteriormente, desde que o código nativo permaneça idêntico. A 0.3.0 conserva a DLL original das versões 0.1.0 e 0.2.0 para compatibilidade com o assistente de migração.
+3. O script gera o ZIP na raiz e testa o resultado com o próprio leitor do atualizador. Confira o arquivo e teste em uma instalação descartável antes de publicar. Faça o commit do ZIP na raiz de `main` junto com o código e `SHA256SUMS.txt`. Para instalação automática, apenas o ZIP é necessário. Uma versão ainda maior é necessária para corrigir uma versão que já foi instalada.
+4. No painel com uma versão anterior, use **Verificar agora**, aguarde o aviso e feche o OBS. Aguarde a saída do processo `RabelloAplicar.exe`, reabra o OBS e confira a nova versão e os canais. Teste também o cancelamento e a falta de permissão de gravação.
 
 ## Mudanças em 0.2.0
 

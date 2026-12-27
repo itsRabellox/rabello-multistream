@@ -65,6 +65,7 @@ type Channel struct {
 }
 type Target struct{ Server, Key string }
 type Vault struct {
+	GitHubToken string
 	Session     string
 	Rate, Codec int
 	Linked      Link
@@ -85,6 +86,7 @@ type Session struct {
 	stamp     string
 }
 type App struct {
+	updater                           updaterState
 	login                             *importFlow
 	mu                                sync.Mutex
 	folder, pin, nonce, notice, state string

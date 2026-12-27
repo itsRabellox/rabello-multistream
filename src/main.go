@@ -35,6 +35,7 @@ type row struct {
 	Cleartext                 bool
 }
 type view struct {
+	Updates                                                           updateView
 	Login                                                             *loginView
 	Rows                                                              []row
 	Title, Notice                                                     string
@@ -45,7 +46,7 @@ type view struct {
 
 func (a *App) view() view {
 	v, r, s := a.vault, a.last, a.active
-	x := view{Login: a.loginView(), Title: v.Title, Notice: a.notice, Linked: v.Linked.Access.Token != "", Configured: v.Linked.Client != "", Online: a.fresh(), Active: s != nil || r.mode != 0, External: r.host == 6, Stopping: r.mode == 2, Rate: v.Rate, Codec: v.Codec, Mask: r.mask, Primary: r.primary, Simulator: a.simulator, Rows: []row{}}
+	x := view{Updates: a.updateView(), Login: a.loginView(), Title: v.Title, Notice: a.notice, Linked: v.Linked.Access.Token != "", Configured: v.Linked.Client != "", Online: a.fresh(), Active: s != nil || r.mode != 0, External: r.host == 6, Stopping: r.mode == 2, Rate: v.Rate, Codec: v.Codec, Mask: r.mask, Primary: r.primary, Simulator: a.simulator, Rows: []row{}}
 	if s != nil {
 		x.Since = s.since.Unix()
 		x.Stopping = x.Stopping || s.stopped
@@ -121,6 +122,8 @@ func (a *App) act(q Request) (any, error) {
 	a.nonce = ""
 	a.notice = ""
 	switch q.Op {
+	case "github-token", "set-auto", "check-now", "disable-auto":
+		return a.updateAction(q)
 	case "platform-site", "platform-app":
 		provider, ok := providers[q.Platform]
 		if !ok {
@@ -413,6 +416,12 @@ func main() {
 	if runtime.GOOS != "windows" {
 		return
 	}
+	if len(os.Args) > 1 {
+		if os.Args[1] == "--aplicar-atualizacao" {
+			runWorker(os.Args[2:])
+		}
+		return
+	}
 	a := &App{pipe: os.Stdout}
 	if a.load() != nil {
 		fmt.Println("PIN -2")
@@ -424,7 +433,9 @@ func main() {
 		return
 	}
 	a.rotate()
-	go func() { a.read(os.Stdin); os.Exit(0) }()
+	parent := os.Getppid()
+	a.beginUpdates()
+	go func() { a.read(os.Stdin); a.exitUpdates(parent); os.Exit(0) }()
 	server := &http.Server{Handler: a, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, IdleTimeout: 35 * time.Second, MaxHeaderBytes: 16384, ErrorLog: log.New(io.Discard, "", 0)}
 	server.Serve(ln)
 }

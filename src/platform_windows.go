@@ -3,7 +3,11 @@ package main
 
 import (
 	"errors"
+	"os/exec"
+	"path/filepath"
 	"runtime"
+	"strconv"
+	"strings"
 	"syscall"
 	"unsafe"
 )
@@ -51,4 +55,40 @@ func openLink(url string) error {
 		return errors.New("Não foi possível abrir o navegador padrão.")
 	}
 	return nil
+}
+
+func startWorker(p pendingUpdate, obsID int) error {
+	root := pluginRoot()
+	if root == "" || obsID <= 0 {
+		return errInstall
+	}
+	exe := filepath.Join(root, workerFile)
+	b, e := localFile(exe, 32<<20)
+	if e != nil || digest(b) != p.Previous {
+		return errInstall
+	}
+	cmd := exec.Command(exe, "--aplicar-atualizacao", p.Version, p.Hash, p.Previous, strconv.Itoa(obsID))
+	cmd.Dir = filepath.Dir(exe)
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+	if e = cmd.Start(); e != nil {
+		return errInstall
+	}
+	return cmd.Process.Release()
+}
+
+func obsClosed(obsID uint32) bool {
+	h, e := syscall.CreateToolhelp32Snapshot(syscall.TH32CS_SNAPPROCESS, 0)
+	if e != nil {
+		return false
+	}
+	defer syscall.CloseHandle(h)
+	var item syscall.ProcessEntry32
+	item.Size = uint32(unsafe.Sizeof(item))
+	for e = syscall.Process32First(h, &item); e == nil; e = syscall.Process32Next(h, &item) {
+		name := syscall.UTF16ToString(item.ExeFile[:])
+		if item.ProcessID == obsID || strings.EqualFold(name, "obs64.exe") || strings.EqualFold(name, "obs32.exe") || strings.EqualFold(name, "RabelloHost.exe") {
+			return false
+		}
+	}
+	return e == syscall.ERROR_NO_MORE_FILES
 }

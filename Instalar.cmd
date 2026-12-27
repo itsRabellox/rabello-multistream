@@ -4,7 +4,7 @@ title Rabello Multistream - instalacao
 set "ROOT=%ProgramData%\obs-studio\plugins\rabello-multistream"
 set "SOURCE=%~dp0plugin\rabello-multistream"
 echo.
-echo   RABELLO MULTISTREAM   0.2.0   /   OBS 31+ Windows x64
+echo   RABELLO MULTISTREAM   0.3.0   /   OBS 31+ Windows x64
 echo.
 echo   Destino: "%ROOT%"
 echo   O instalador copia apenas o plugin. Nenhuma conta sera aberta.
@@ -13,6 +13,7 @@ echo.
 if not exist "%SOURCE%\bin\64bit\rabello-multistream.dll" goto :missing
 if not exist "%SOURCE%\bin\64bit\RabelloHost.exe" goto :missing
 if not exist "%SOURCE%\data\locale\pt-BR.ini" goto :missing
+if not exist "%SOURCE%\data\locale\en-US.ini" goto :missing
 tasklist /FI "IMAGENAME eq obs64.exe" /NH | find /I "obs64.exe" >nul
 if not errorlevel 1 goto :running
 if exist "%ROOT%" goto :exists
@@ -40,7 +41,7 @@ echo   Arquivos ausentes. Extraia o ZIP inteiro e confira a pasta plugin.
 goto :end
 :exists
 echo   Esta pasta ja existe. Nada foi substituido.
-echo   Se voce instalou a versao 0.1.0, use Atualizar.cmd.
+echo   Se voce instalou a versao 0.1.0 ou 0.2.0, use Atualizar.cmd.
 goto :end
 :failed
 echo   Nao foi possivel concluir. Confira a permissao na pasta de destino.
